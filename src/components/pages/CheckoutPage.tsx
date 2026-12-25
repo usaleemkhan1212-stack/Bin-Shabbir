@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock } from "lucide-react";
+import { ChevronDown, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 
@@ -15,7 +15,7 @@ import { validateOrder, type CustomerDetails, type FieldErrors } from "~/lib/ord
 export const LAST_ORDER_KEY = "binshabbir.lastOrder";
 
 const INPUT =
-  "border-border focus:border-forest text-ink placeholder:text-ink-faint block w-full border bg-white px-4 py-3 text-[15px] outline-none transition-colors";
+  "border-border focus:border-forest text-ink placeholder:text-ink-faint block w-full border bg-white px-4 py-3 text-base outline-none transition-colors";
 
 function Field({
   id,
@@ -135,7 +135,19 @@ export function CheckoutPage() {
         </div>
       </header>
 
-      <div className="shell grid gap-14 py-14 sm:py-20 lg:grid-cols-[1fr_24rem] lg:gap-20">
+      <div className="shell grid gap-10 py-10 sm:gap-14 sm:py-20 lg:grid-cols-[1fr_24rem] lg:gap-20">
+        {/* On phones the summary comes first, folded, so the total is visible before the form. */}
+        <details className="bg-linen group/summary lg:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+            <span className="type-eyebrow text-ink flex items-center gap-2">
+              Your order{ready ? ` (${totalQuantity})` : ""}
+              <ChevronDown size={14} strokeWidth={1.5} aria-hidden="true" className="transition-transform group-open/summary:rotate-180" />
+            </span>
+            <span className="text-ink text-base tabular-nums">{formatRupees(subtotal)}</span>
+          </summary>
+          <div className="border-border border-t px-5 pt-5 pb-1">{ready ? <CartLines lines={lines} editable={false} /> : null}</div>
+        </details>
+
         <form onSubmit={onSubmit} noValidate className="grid content-start gap-6">
           <h2 className="type-title text-ink text-[1.05rem]">Delivery details</h2>
 
@@ -229,7 +241,7 @@ export function CheckoutPage() {
           </p>
         </form>
 
-        <aside className="lg:order-last">
+        <aside className="hidden lg:order-last lg:block">
           <div className="bg-linen p-6 sm:p-8 lg:sticky lg:top-28">
             <h2 className="type-eyebrow text-ink">
               Your order{ready ? ` (${totalQuantity})` : ""}

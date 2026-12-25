@@ -54,7 +54,7 @@ function Newsletter() {
             required
             autoComplete="email"
             placeholder="your@email.com"
-            className="text-paper placeholder:text-paper/40 w-full border-0 bg-transparent px-0 py-3 text-sm shadow-none outline-none"
+            className="text-paper placeholder:text-paper/40 w-full border-0 bg-transparent px-0 py-3 text-base shadow-none sm:text-sm outline-none"
           />
           <button
             type="submit"

@@ -1,7 +1,7 @@
 "use client";
 
-import { X } from "lucide-react";
-import { useMemo } from "react";
+import { ChevronDown, X } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useSearchParamsState as useSearchParams } from "~/hooks/use-search-params-state";
 
 import { FragranceCard } from "~/components/catalog/FragranceCard";
@@ -63,6 +63,8 @@ function applyFilters(entries: CatalogEntry[], filters: Filters): CatalogEntry[]
 
 export function FragranceLibraryPage({ entries, mode }: { entries: CatalogEntry[]; mode: StorefrontMode }) {
   const [params, setParams] = useSearchParams();
+  // Phones: filters fold away so the fragrances come first.
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const filters: Filters = {
     collection: params.get("collection"),
@@ -100,14 +102,25 @@ export function FragranceLibraryPage({ entries, mode }: { entries: CatalogEntry[
 
       <div className="shell py-12 sm:py-16">
         <div className="grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-14">
-          {/* Filter rail. Collapsible on small screens so it never buries the
-              grid, open by default on desktop. */}
+          {/* Filter rail: folded behind a button on phones, always open on desktop. */}
           <div>
-            <details open className="lg:open:block group [&>summary]:lg:hidden" >
-              <summary className="border-border text-forest mb-6 flex cursor-pointer list-none items-center justify-between border-b pb-3 text-[12px] tracking-[0.14em] uppercase">
-                Filters{activeCount > 0 ? ` (${activeCount})` : ""}
-              </summary>
+            <button
+              type="button"
+              aria-expanded={filtersOpen}
+              aria-controls="library-filters"
+              onClick={() => setFiltersOpen((open) => !open)}
+              className="border-border text-forest flex w-full items-center justify-between border-b pb-3 text-[12px] tracking-[0.14em] uppercase lg:hidden"
+            >
+              Filters{activeCount > 0 ? ` (${activeCount})` : ""}
+              <ChevronDown
+                size={15}
+                strokeWidth={1.5}
+                aria-hidden="true"
+                className={cx("transition-transform", filtersOpen && "rotate-180")}
+              />
+            </button>
 
+            <div id="library-filters" className={cx(filtersOpen ? "block" : "hidden", "mt-6 lg:mt-0 lg:block")}>
               <div className="flex flex-col gap-8">
                 <FilterGroup
                   title="Collection"
@@ -137,7 +150,7 @@ export function FragranceLibraryPage({ entries, mode }: { entries: CatalogEntry[
                   onSelect={(value) => setFilter("note", value)}
                 />
               </div>
-            </details>
+            </div>
           </div>
 
           <div className="min-w-0">
@@ -178,7 +191,7 @@ export function FragranceLibraryPage({ entries, mode }: { entries: CatalogEntry[
             </div>
 
             {shown.length > 0 ? (
-              <ul className="mt-12 grid grid-cols-1 gap-x-6 gap-y-14 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-14 sm:gap-x-6 xl:grid-cols-3">
                 {shown.map((entry, index) => (
                   <li key={entry.fragrance.handle}>
                     <FragranceCard entry={entry} mode={mode} priority={index < 3} />

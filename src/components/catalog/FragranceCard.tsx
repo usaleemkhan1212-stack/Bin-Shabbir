@@ -45,11 +45,11 @@ export function FragranceCard({
     .join(" · ");
 
   return (
-    <article className={cx("group relative", className)}>
+    <article className={cx("group relative h-full", className)}>
       <Link
         to={`/products/${fragrance.handle}`}
         prefetch="intent"
-        className="block focus-visible:outline-none"
+        className="flex h-full flex-col focus-visible:outline-none"
       >
         <div className="bg-cloud group-has-focus-visible:outline-ink relative overflow-hidden outline-offset-4 group-has-focus-visible:outline-1">
           {card ? (
@@ -115,7 +115,7 @@ export function FragranceCard({
           </span>
         </div>
 
-        <div className="flex flex-col items-center px-2 pt-7 text-center">
+        <div className="flex flex-1 flex-col items-center px-2 pt-7 text-center">
           <h3 className="type-title text-ink text-[0.95rem] sm:text-[1.2rem]">
             {fragrance.name}
           </h3>
@@ -134,7 +134,7 @@ export function FragranceCard({
             </p>
           ) : null}
 
-          <div className="mt-4 min-h-5">
+          <div className="mt-auto min-h-5 pt-4">
             {mode === "live" ? (
               <PriceTag entry={entry} />
             ) : (
