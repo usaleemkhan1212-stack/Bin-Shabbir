@@ -20,14 +20,25 @@ Before shipping a change: `npm run typecheck && npm test && npm run build`.
 
 Node 20.9 or newer is required.
 
-## Prices — placeholders
+## Prices and delivery
 
-Every fragrance is listed at **Rs 4,000 for 50 ml** until the house confirms
-real prices. They live in one file, [`src/data/prices.ts`](src/data/prices.ts):
-change `DEFAULT_PRICE`, or set a price per fragrance in `OVERRIDES` by handle
-(`almas`, `zulaikha`, `dilkash`, `fateh`, `kohsar`, `karwan`,
-`laila-majnu`, `naqsh`, `zarkash`). Cards, product pages, the bag, checkout and the
-order emails all follow.
+Prices sit in the house range of **Rs 4,000 – 5,000 for 50 ml**, placed by
+how costly each fragrance's notes are (oud, saffron and iris highest; citrus,
+fruit and musk lowest):
+
+| Rs | Fragrances |
+| --- | --- |
+| 5,000 | Naqsh, Laila Majnu, Karwan |
+| 4,750 | Zulaikha, Dilkash |
+| 4,500 | Fateh, Zarkash |
+| 4,250 | Kohsar |
+| 4,000 | Almas |
+
+Delivery is a flat **Rs 200 per order**, added once at checkout.
+
+Both live in one file, [`src/data/prices.ts`](src/data/prices.ts) (`PRICES`
+by handle, and `DELIVERY_FEE`). Cards, product pages, the bag, checkout and
+the order emails all follow.
 
 ## How an order works
 

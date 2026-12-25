@@ -10,17 +10,19 @@ to the house through `src/lib/order-delivery.ts`.
 
 ## Rules this codebase holds to
 
-- **Prices live in one place**, `src/data/prices.ts`. They are placeholders
-  (Rs 4,000 per 50 ml, at the owner's request) until the house confirms real
-  ones. The order endpoint always recomputes totals from that file and never
-  trusts a price sent by the browser.
+- **Prices live in one place**, `src/data/prices.ts`: Rs 4,000 – 5,000 per
+  50 ml, set by how costly each fragrance's notes are, plus a flat Rs 200
+  delivery charge per order (`DELIVERY_FEE`), both at the owner's request.
+  The order endpoint always recomputes totals from that file and never trusts
+  a price sent by the browser.
 - **An order is placed only when the house will see it.** With no delivery
   channel configured in production, `/api/orders` refuses rather than
   pretending. Keep it that way.
 - **The catalogue is nine handles**, in `src/data/fragrances.ts`.
 - **Claim nothing the brand document does not support.** No reviews, ratings,
-  urgency, stock counts, certifications, awards, shipping times or delivery
-  charges, and no claims about concentration, longevity or sillage.
+  urgency, stock counts, certifications, awards or delivery times, no
+  delivery charge other than `DELIVERY_FEE`, and no claims about
+  concentration, longevity or sillage.
 - **No invented packaging.** The drawn compositions in
   `src/components/editorial/FragranceVisual.tsx` never depict a bottle, cap,
   label or box. The real bottle appears only in supplied photography.

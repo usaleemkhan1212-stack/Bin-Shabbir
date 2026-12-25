@@ -50,9 +50,9 @@ export function CheckoutPage() {
   const cart = useCart();
   // Once an order is placed the bag is emptied; keep showing what was ordered
   // until the confirmation page takes over.
-  const [placed, setPlaced] = useState<Pick<typeof cart, "lines" | "subtotal" | "totalQuantity"> | null>(null);
+  const [placed, setPlaced] = useState<Pick<typeof cart, "lines" | "subtotal" | "delivery" | "total" | "totalQuantity"> | null>(null);
   const { ready, clear } = cart;
-  const { lines, subtotal, totalQuantity } = placed ?? cart;
+  const { lines, subtotal, delivery, total, totalQuantity } = placed ?? cart;
   const router = useRouter();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
@@ -85,7 +85,7 @@ export function CheckoutPage() {
         body: JSON.stringify(payload),
       });
       const result = (await response.json()) as
-        | { ok: true; order: { number: string; total: number; itemCount: number; lines: unknown[] } }
+        | { ok: true; order: { number: string; subtotal: number; delivery: number; total: number; itemCount: number; lines: unknown[] } }
         | { ok: false; message: string; errors?: FieldErrors };
 
       if (!result.ok) {
@@ -99,7 +99,7 @@ export function CheckoutPage() {
         LAST_ORDER_KEY,
         JSON.stringify({ ...result.order, name: check.customer.name, phone: check.customer.phone, city: check.customer.city }),
       );
-      setPlaced({ lines, subtotal, totalQuantity });
+      setPlaced({ lines, subtotal, delivery, total, totalQuantity });
       clear();
       router.push(`/order/confirmed?n=${encodeURIComponent(result.order.number)}`);
     } catch {
@@ -143,9 +143,21 @@ export function CheckoutPage() {
               Your order{ready ? ` (${totalQuantity})` : ""}
               <ChevronDown size={14} strokeWidth={1.5} aria-hidden="true" className="transition-transform group-open/summary:rotate-180" />
             </span>
-            <span className="text-ink text-base tabular-nums">{formatRupees(subtotal)}</span>
+            <span className="text-ink text-base tabular-nums">{formatRupees(total)}</span>
           </summary>
-          <div className="border-border border-t px-5 pt-5 pb-1">{ready ? <CartLines lines={lines} editable={false} /> : null}</div>
+          <div className="border-border border-t px-5 pt-5 pb-5">
+            {ready ? <CartLines lines={lines} editable={false} /> : null}
+            <dl className="mt-2 grid gap-2 text-sm">
+              <div className="flex justify-between">
+                <dt className="text-ink-soft">Subtotal</dt>
+                <dd className="text-ink tabular-nums">{formatRupees(subtotal)}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-ink-soft">Delivery</dt>
+                <dd className="text-ink tabular-nums">{formatRupees(delivery)}</dd>
+              </div>
+            </dl>
+          </div>
         </details>
 
         <form onSubmit={onSubmit} noValidate className="grid content-start gap-6">
@@ -212,7 +224,7 @@ export function CheckoutPage() {
               <div>
                 <p className="text-ink text-sm font-medium">Cash on delivery</p>
                 <p className="text-ink-soft mt-1 text-[13px] leading-relaxed">
-                  Pay {lines.length ? formatRupees(subtotal) : ""} in cash when your order arrives. We will call
+                  Pay {lines.length ? formatRupees(total) : ""} in cash when your order arrives. We will call
                   this number to confirm your order before it is sent.
                 </p>
               </div>
@@ -231,7 +243,7 @@ export function CheckoutPage() {
             className="bg-forest text-paper hover:bg-forest-deep inline-flex h-14 w-full items-center justify-center gap-2.5 text-[11px] font-medium tracking-[0.22em] uppercase transition-colors disabled:opacity-50"
           >
             <Lock size={13} strokeWidth={1.5} aria-hidden="true" />
-            {busy ? "Placing your order…" : `Place order${lines.length ? ` · ${formatRupees(subtotal)}` : ""}`}
+            {busy ? "Placing your order…" : `Place order${lines.length ? ` · ${formatRupees(total)}` : ""}`}
           </button>
           <p className="text-ink-faint -mt-2 text-center text-[12px]">
             Changed your mind?{" "}
@@ -252,9 +264,13 @@ export function CheckoutPage() {
                 <dt className="text-ink-soft">Subtotal</dt>
                 <dd className="text-ink tabular-nums">{formatRupees(subtotal)}</dd>
               </div>
+              <div className="flex justify-between">
+                <dt className="text-ink-soft">Delivery</dt>
+                <dd className="text-ink tabular-nums">{formatRupees(delivery)}</dd>
+              </div>
               <div className="border-border mt-2 flex items-baseline justify-between border-t pt-4">
                 <dt className="type-eyebrow text-ink">Total</dt>
-                <dd className="text-ink text-lg tabular-nums">{formatRupees(subtotal)}</dd>
+                <dd className="text-ink text-lg tabular-nums">{formatRupees(total)}</dd>
               </div>
             </dl>
           </div>

@@ -6,7 +6,7 @@
  * price from the browser: it recomputes every line from `src/data/prices.ts`.
  */
 
-import { priceLines, sanitizeLines, subtotalOf, type PricedLine } from "~/lib/cart-lines";
+import { priceLines, sanitizeLines, totalsOf, type PricedLine } from "~/lib/cart-lines";
 
 export const MAX_ITEMS_PER_ORDER = 30;
 
@@ -29,6 +29,9 @@ export type Order = {
   customer: CustomerDetails;
   lines: { handle: string; name: string; size: string; quantity: number; unitPrice: number; lineTotal: number }[];
   itemCount: number;
+  subtotal: number;
+  delivery: number;
+  /** Subtotal plus delivery: the cash to collect. */
   total: number;
   currency: "PKR";
   payment: "Cash on delivery";
@@ -103,7 +106,7 @@ export function buildOrder(customer: CustomerDetails, lines: PricedLine[], numbe
       lineTotal: line.lineTotal,
     })),
     itemCount: lines.reduce((sum, line) => sum + line.quantity, 0),
-    total: subtotalOf(lines),
+    ...totalsOf(lines),
     currency: "PKR",
     payment: "Cash on delivery",
   };
@@ -121,6 +124,8 @@ export function orderText(order: Order): string {
       (line) => `${line.quantity} × ${line.name} (${line.size}) @ ${rupees(line.unitPrice)} = ${rupees(line.lineTotal)}`,
     ),
     "",
+    `Subtotal:         ${rupees(order.subtotal)}`,
+    `Delivery:         ${rupees(order.delivery)}`,
     `Total to collect: ${rupees(order.total)} (${order.payment})`,
     "",
     `Name:    ${customer.name}`,

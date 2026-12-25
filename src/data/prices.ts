@@ -1,10 +1,13 @@
 /**
- * Prices — PLACEHOLDERS.
+ * Prices, in whole Pakistani rupees, for one 50 ml bottle.
  *
- * Every fragrance is listed at Rs 4,000 for one 50 ml bottle until the house
- * confirms real prices. Change a figure here and it changes everywhere: cards,
- * product pages, the Scent Studio, the cart and checkout. Amounts are whole
- * Pakistani rupees.
+ * The house range is Rs 4,000 – 5,000. Within it, each fragrance is placed by
+ * how costly its documented notes are to source: oud, saffron and iris at the
+ * top; rose, jasmine, neroli, sandalwood and ambergris next; resins (amber,
+ * labdanum, benzoin, incense), vetiver, oakmoss, leather and vanilla after;
+ * citrus, fruit, green notes and musk the least. Change a figure here and it
+ * changes everywhere: cards, product pages, Scent Studio, bag, checkout and
+ * the order email.
  */
 
 export const CURRENCY = "PKR";
@@ -12,11 +15,32 @@ export const CURRENCY = "PKR";
 /** The one size the house sells today. */
 export const SIZE_LABEL = "50 ml";
 
+/** Flat delivery charge per order, added once at checkout. */
+export const DELIVERY_FEE = 200;
+
 const DEFAULT_PRICE = 4000;
 
-/** Per-fragrance overrides, by handle. Anything not listed costs DEFAULT_PRICE. */
-const OVERRIDES: Record<string, number> = {};
+const PRICES: Record<string, number> = {
+  // Saffron, iris, rose and sandalwood: the richest list in the house.
+  naqsh: 5000,
+  // Oud and saffron with black rose and leather.
+  "laila-majnu": 5000,
+  // Oud and rose over incense, labdanum and benzoin.
+  karwan: 5000,
+  // Neroli, rose and sandalwood with patchouli and amber.
+  zulaikha: 4750,
+  // Rose absolute with golden oud.
+  dilkash: 4750,
+  // Ambergris, jasmine and oakmoss over a fruit opening.
+  fateh: 4500,
+  // Resinous oud, led by passion fruit and citrus.
+  zarkash: 4500,
+  // Green tea and water lily over sandalwood and vetiver.
+  kohsar: 4250,
+  // Citrus, white florals and musk: the lightest list.
+  almas: 4000,
+};
 
 export function priceFor(handle: string): number {
-  return OVERRIDES[handle] ?? DEFAULT_PRICE;
+  return PRICES[handle] ?? DEFAULT_PRICE;
 }

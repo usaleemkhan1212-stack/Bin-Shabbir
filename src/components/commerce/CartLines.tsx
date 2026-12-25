@@ -141,14 +141,34 @@ export function CartLines({
   );
 }
 
-/** Subtotal and the payment line. Delivery is not priced here, so it is not named. */
-export function CartSummary({ subtotal, className }: { subtotal: number; className?: string }) {
+/** Subtotal, delivery and total, then the payment line. */
+export function CartSummary({
+  subtotal,
+  delivery,
+  total,
+  className,
+}: {
+  subtotal: number;
+  delivery: number;
+  total: number;
+  className?: string;
+}) {
   return (
     <div className={className}>
-      <div className="flex items-baseline justify-between">
-        <span className="type-eyebrow text-ink">Total</span>
-        <span className="text-ink text-lg tabular-nums">{formatRupees(subtotal)}</span>
-      </div>
+      <dl className="grid gap-2 text-sm">
+        <div className="flex justify-between">
+          <dt className="text-ink-soft">Subtotal</dt>
+          <dd className="text-ink tabular-nums">{formatRupees(subtotal)}</dd>
+        </div>
+        <div className="flex justify-between">
+          <dt className="text-ink-soft">Delivery</dt>
+          <dd className="text-ink tabular-nums">{formatRupees(delivery)}</dd>
+        </div>
+        <div className="border-border mt-1 flex items-baseline justify-between border-t pt-3">
+          <dt className="type-eyebrow text-ink">Total</dt>
+          <dd className="text-ink text-lg tabular-nums">{formatRupees(total)}</dd>
+        </div>
+      </dl>
       <p className="text-ink-faint mt-2 text-[12px] leading-relaxed">Cash on delivery: pay when your order arrives.</p>
     </div>
   );

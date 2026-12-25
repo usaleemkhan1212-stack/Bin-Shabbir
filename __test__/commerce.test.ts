@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { FRAGRANCES } from "../src/data/fragrances.ts";
-import { priceFor } from "../src/data/prices.ts";
-import { priceLines, sanitizeLines, subtotalOf } from "../src/lib/cart-lines.ts";
+import { DELIVERY_FEE, priceFor } from "../src/data/prices.ts";
+import { priceLines, sanitizeLines, subtotalOf, totalsOf } from "../src/lib/cart-lines.ts";
 import { loadCatalog, loadCollection, loadFragrance } from "../src/lib/catalog.ts";
 import { formatRupees } from "../src/lib/money.ts";
 import { buildOrder, normalizePhone, orderNumber, orderText, validateOrder } from "../src/lib/orders.ts";
@@ -17,15 +17,28 @@ const VALID = {
 };
 
 describe("prices", () => {
-  it("lists every fragrance at the Rs 4,000 placeholder", () => {
-    for (const fragrance of FRAGRANCES) expect(priceFor(fragrance.handle)).toBe(4000);
+  it("prices every fragrance within Rs 4,000 – 5,000", () => {
+    for (const fragrance of FRAGRANCES) {
+      const price = priceFor(fragrance.handle);
+      expect(price).toBeGreaterThanOrEqual(4000);
+      expect(price).toBeLessThanOrEqual(5000);
+    }
+  });
+
+  it("prices the richest note lists highest", () => {
+    expect(priceFor("naqsh")).toBe(5000);
+    expect(priceFor("laila-majnu")).toBe(5000);
+    expect(priceFor("almas")).toBe(4000);
   });
 
   it("puts a 50 ml variant at that price on every catalogue entry", () => {
     const catalog = loadCatalog();
     expect(catalog).toHaveLength(9);
     for (const entry of catalog) {
-      expect(entry.commerce?.minPrice).toEqual({ amount: "4000", currencyCode: "PKR" });
+      expect(entry.commerce?.minPrice).toEqual({
+        amount: String(priceFor(entry.fragrance.handle)),
+        currencyCode: "PKR",
+      });
       expect(entry.commerce?.variants[0]?.title).toBe("50 ml");
     }
   });
@@ -66,12 +79,19 @@ describe("cart lines", () => {
       { handle: a!.handle, quantity: 2, price: 1 },
       { handle: b!.handle, quantity: 1 },
     ]));
-    expect(subtotalOf(priced)).toBe(12000);
+    expect(subtotalOf(priced)).toBe(2 * priceFor(a!.handle) + priceFor(b!.handle));
+  });
+
+  it("adds one flat Rs 200 delivery charge, and none to an empty bag", () => {
+    expect(DELIVERY_FEE).toBe(200);
+    const priced = priceLines([{ handle: "almas", quantity: 3 }]);
+    expect(totalsOf(priced)).toEqual({ subtotal: 12000, delivery: 200, total: 12200 });
+    expect(totalsOf([])).toEqual({ subtotal: 0, delivery: 0, total: 0 });
   });
 });
 
 describe("orders", () => {
-  const lines = [{ handle: FRAGRANCES[0]!.handle, quantity: 2 }];
+  const lines = [{ handle: "naqsh", quantity: 2 }];
 
   it("accepts Pakistani mobile numbers in common forms", () => {
     expect(normalizePhone("0300 1234567")).toBe("+923001234567");
@@ -86,10 +106,13 @@ describe("orders", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const order = buildOrder(result.customer, result.lines, "BS-TEST");
-    expect(order.total).toBe(8000);
+    expect(order.subtotal).toBe(10000);
+    expect(order.delivery).toBe(200);
+    expect(order.total).toBe(10200);
     expect(order.itemCount).toBe(2);
     expect(order.customer.phone).toBe("+923001234567");
-    expect(orderText(order)).toContain("Total to collect: Rs 8,000 (Cash on delivery)");
+    expect(orderText(order)).toContain("Delivery:         Rs 200");
+    expect(orderText(order)).toContain("Total to collect: Rs 10,200 (Cash on delivery)");
   });
 
   it("reports each missing field", () => {

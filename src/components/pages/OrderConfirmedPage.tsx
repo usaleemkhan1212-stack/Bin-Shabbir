@@ -9,6 +9,8 @@ import { formatRupees } from "~/lib/money";
 
 type LastOrder = {
   number: string;
+  subtotal: number;
+  delivery: number;
   total: number;
   itemCount: number;
   name: string;
@@ -21,6 +23,11 @@ export function OrderConfirmedPage() {
   const params = useSearchParams();
   const number = params?.get("n") ?? "";
   const [order, setOrder] = useState<LastOrder | null>(null);
+
+  // Arriving from the foot of the checkout form: start at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   useEffect(() => {
     try {
@@ -62,6 +69,10 @@ export function OrderConfirmedPage() {
                   <span className="text-ink tabular-nums">{formatRupees(line.lineTotal)}</span>
                 </li>
               ))}
+              <li className="flex justify-between gap-4">
+                <span className="text-ink-soft">Delivery</span>
+                <span className="text-ink tabular-nums">{formatRupees(order.delivery)}</span>
+              </li>
             </ul>
             <div className="border-border mt-5 flex items-baseline justify-between border-t pt-5">
               <span className="type-eyebrow text-ink">To pay on delivery</span>

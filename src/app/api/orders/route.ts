@@ -40,6 +40,13 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     ok: true,
-    order: { number: order.number, total: order.total, itemCount: order.itemCount, lines: order.lines },
+    order: {
+      number: order.number,
+      subtotal: order.subtotal,
+      delivery: order.delivery,
+      total: order.total,
+      itemCount: order.itemCount,
+      lines: order.lines,
+    },
   });
 }

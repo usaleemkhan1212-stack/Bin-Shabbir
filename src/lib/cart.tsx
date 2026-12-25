@@ -11,7 +11,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
-import { priceLines, sanitizeLines, type CartLine, type PricedLine } from "~/lib/cart-lines";
+import { priceLines, sanitizeLines, totalsOf, type CartLine, type PricedLine } from "~/lib/cart-lines";
 
 export { MAX_QUANTITY, type CartLine, type PricedLine } from "~/lib/cart-lines";
 
@@ -21,6 +21,9 @@ type CartContextValue = {
   lines: PricedLine[];
   totalQuantity: number;
   subtotal: number;
+  delivery: number;
+  /** Subtotal plus delivery: what is collected in cash. */
+  total: number;
   /** False until the saved cart has been read, so counts do not flash 0. */
   ready: boolean;
   add: (handle: string, quantity?: number) => void;
@@ -89,7 +92,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return {
       lines: priced,
       totalQuantity: priced.reduce((sum, line) => sum + line.quantity, 0),
-      subtotal: priced.reduce((sum, line) => sum + line.lineTotal, 0),
+      ...totalsOf(priced),
       ready,
       add,
       setQuantity,
