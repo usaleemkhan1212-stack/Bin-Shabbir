@@ -27,8 +27,8 @@ export default async function Home() {
   return (
     <main id="main-content" tabIndex={-1}>
       <HomeBanner />
-      <Hero />
       <CollectionCarousel />
+      <Hero />
       <ScentExplorer entries={entries} mode={MODE} />
       <FeaturedStory entries={entries} mode={MODE} />
       <FindYourAura />

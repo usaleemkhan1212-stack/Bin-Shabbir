@@ -10,7 +10,7 @@ import { BRAND, HERO } from "~/data/brand";
  */
 export function Hero() {
   return (
-    <section className="pt-[clamp(4.5rem,9vw,8rem)] pb-[clamp(1rem,3vw,2.5rem)]" aria-labelledby="hero-heading">
+    <section className="py-[clamp(1.5rem,4vw,3.5rem)]" aria-labelledby="hero-heading">
       <div className="shell flex flex-col items-center text-center">
         <Logomark className="h-14 opacity-90 sm:h-16" />
 
