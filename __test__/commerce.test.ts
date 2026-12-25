@@ -1,0 +1,111 @@
+import { describe, expect, it } from "vitest";
+
+import { FRAGRANCES } from "../src/data/fragrances.ts";
+import { priceFor } from "../src/data/prices.ts";
+import { priceLines, sanitizeLines, subtotalOf } from "../src/lib/cart-lines.ts";
+import { loadCatalog, loadCollection, loadFragrance } from "../src/lib/catalog.ts";
+import { formatRupees } from "../src/lib/money.ts";
+import { buildOrder, normalizePhone, orderNumber, orderText, validateOrder } from "../src/lib/orders.ts";
+
+const VALID = {
+  name: "Ayesha Khan",
+  phone: "0300 1234567",
+  email: "",
+  address: "House 12, Street 4, Gulberg III",
+  city: "Lahore",
+  notes: "",
+};
+
+describe("prices", () => {
+  it("lists every fragrance at the Rs 4,000 placeholder", () => {
+    for (const fragrance of FRAGRANCES) expect(priceFor(fragrance.handle)).toBe(4000);
+  });
+
+  it("puts a 50 ml variant at that price on every catalogue entry", () => {
+    const catalog = loadCatalog();
+    expect(catalog).toHaveLength(9);
+    for (const entry of catalog) {
+      expect(entry.commerce?.minPrice).toEqual({ amount: "4000", currencyCode: "PKR" });
+      expect(entry.commerce?.variants[0]?.title).toBe("50 ml");
+    }
+  });
+
+  it("formats rupees with grouping", () => {
+    expect(formatRupees(4000)).toBe("Rs 4,000");
+    expect(formatRupees(12000)).toBe("Rs 12,000");
+  });
+
+  it("resolves collections and products by handle only", () => {
+    expect(loadCollection("all")?.entries).toHaveLength(9);
+    expect(loadCollection("nope")).toBeNull();
+    expect(loadFragrance("nope")).toBeNull();
+  });
+});
+
+describe("cart lines", () => {
+  const [a, b] = FRAGRANCES;
+
+  it("drops unknown handles and bad quantities, and merges repeats", () => {
+    const lines = sanitizeLines([
+      { handle: a!.handle, quantity: 1 },
+      { handle: a!.handle, quantity: 2 },
+      { handle: "not-a-perfume", quantity: 1 },
+      { handle: b!.handle, quantity: Number.NaN },
+      { handle: b!.handle, quantity: 0 },
+      "junk",
+    ]);
+    expect(lines).toEqual([{ handle: a!.handle, quantity: 3 }]);
+  });
+
+  it("caps a line at 10 bottles", () => {
+    expect(sanitizeLines([{ handle: a!.handle, quantity: 99 }])[0]?.quantity).toBe(10);
+  });
+
+  it("prices from the price list, never from the input", () => {
+    const priced = priceLines(sanitizeLines([
+      { handle: a!.handle, quantity: 2, price: 1 },
+      { handle: b!.handle, quantity: 1 },
+    ]));
+    expect(subtotalOf(priced)).toBe(12000);
+  });
+});
+
+describe("orders", () => {
+  const lines = [{ handle: FRAGRANCES[0]!.handle, quantity: 2 }];
+
+  it("accepts Pakistani mobile numbers in common forms", () => {
+    expect(normalizePhone("0300 1234567")).toBe("+923001234567");
+    expect(normalizePhone("+92 300-1234567")).toBe("+923001234567");
+    expect(normalizePhone("923001234567")).toBe("+923001234567");
+    expect(normalizePhone("042 1234567")).toBeNull();
+    expect(normalizePhone("12345")).toBeNull();
+  });
+
+  it("validates a complete order and recomputes its total", () => {
+    const result = validateOrder({ ...VALID, lines });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const order = buildOrder(result.customer, result.lines, "BS-TEST");
+    expect(order.total).toBe(8000);
+    expect(order.itemCount).toBe(2);
+    expect(order.customer.phone).toBe("+923001234567");
+    expect(orderText(order)).toContain("Total to collect: Rs 8,000 (Cash on delivery)");
+  });
+
+  it("reports each missing field", () => {
+    const result = validateOrder({ name: "", phone: "1", address: "x", city: "", email: "bad", lines: [] });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(Object.keys(result.errors).sort()).toEqual(["address", "city", "email", "lines", "name", "phone"]);
+  });
+
+  it("refuses very large orders", () => {
+    const big = FRAGRANCES.map((fragrance) => ({ handle: fragrance.handle, quantity: 10 }));
+    const result = validateOrder({ ...VALID, lines: big });
+    expect(result.ok).toBe(false);
+  });
+
+  it("makes readable order numbers", () => {
+    expect(orderNumber(new Date("2026-12-25T10:00:00Z"), () => 0)).toBe("BS-261225-2222");
+  });
+});

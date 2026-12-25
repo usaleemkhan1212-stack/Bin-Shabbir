@@ -1,0 +1,387 @@
+/*
+  Bin Shabbir — brand layer.
+
+  `tokens.css` is the Hydrogen template's frozen token core: it derives the
+  whole storefront from a small set of theme variables. This file sits on top
+  of it and re-points those variables at the Bin Shabbir identity, so the
+  template's own pages (product, collection, search, cart) re-theme without
+  being rewritten, and the editorial pages draw from the same set.
+
+  Direction: quiet luxury. A warm ivory page, near-black forest ink, a thread
+  of gold. Edges are sharp, shadows are absent, and space does the work that
+  decoration used to. Photography — the hero banners and the packshots on
+  white — is the only colour that arrives in volume. Labels and controls are
+  small, uppercase and widely tracked; headlines are large and calm.
+*/
+
+@theme {
+  /* ── Canvas ─────────────────────────────────────────────────────────────
+     Three steps of warm light. `paper` is the page, `linen` the next surface
+     up (image grounds, quiet bands), `mist` the quietest divider fill. */
+  --color-paper: #f8f5ef;
+  --color-linen: #f0ebe2;
+  --color-mist: #e6dfd2;
+
+  /* Brand constants from the Master Brand Document. */
+  --color-forest: #1d3d2f;
+  --color-forest-mid: #2a5240;
+  --color-forest-deep: #12271e;
+  --color-sage-warm: #c6b7a2;
+  --color-champagne: #e7d8c3;
+
+  /* Extended digital tints. */
+  --color-sage-soft: #e9ede8;
+  --color-blush: #f3ebe6;
+  --color-champagne-soft: #f2e8d8;
+
+  /* Retired pastels, re-pointed to the neutral ladder so any surface that
+     still names them reads as part of the quiet palette. */
+  --color-mint: var(--color-linen);
+  --color-mint-deep: var(--color-mist);
+  --color-petal: var(--color-linen);
+  --color-cream: var(--color-paper);
+  --color-cloud: #ffffff;
+
+  /* Ink. `ink` is body copy; `ink-soft` secondary; `gold-ink` is the darkened
+     champagne that is legible as text on ivory. */
+  --color-ink: #171b18;
+  --color-ink-soft: #565a52;
+  --color-ink-faint: #8c8b82;
+  --color-gold-ink: #8b6f3e;
+  --color-gold: #b39565;
+
+  /* ── Re-point the template core ─────────────────────────────────────── */
+  --color-surface: var(--color-paper);
+  --color-surface-secondary: var(--color-linen);
+  --color-on-surface: var(--color-ink);
+  --color-on-surface-secondary: var(--color-ink-soft);
+  --color-border: #dcd4c6;
+
+  /* The one knob the core derives its interactive ramp from. */
+  --color-primary: #1d3d2f;
+  --color-interactive-text: #f8f5ef;
+  --color-button-secondary: transparent;
+  --color-button-secondary-text: var(--color-ink);
+
+  --color-hover: rgb(23 27 24 / 0.04);
+  --color-overlay-subtle: rgb(23 27 24 / 0.42);
+
+  /* ── Type ───────────────────────────────────────────────────────────────
+     Jost, a geometric sans in the Futura tradition: calm at display sizes,
+     crisp when set small in capitals. NT Fabulous, the licensed brand face,
+     is not in this repository; see README for swapping it in. */
+  --font-display: "Jost", "Futura", "Century Gothic", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Jost", "Futura", "Century Gothic", "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-display);
+
+  --type-display-hero: clamp(2.75rem, 7vw, 6rem);
+  --type-display-xl: clamp(2.25rem, 4.6vw, 3.75rem);
+  --type-display-lg: clamp(1.75rem, 3vw, 2.5rem);
+
+  --type-heading-2xl-size: clamp(1.75rem, 3vw, 2.5rem);
+  --type-heading-xl-size: clamp(1.5rem, 2.4vw, 2rem);
+  --type-heading-lg-size: 1.5rem;
+  --type-heading-md-size: 1.25rem;
+  --type-heading-sm-size: 1.125rem;
+  --type-paragraph-lg-size: 1.0625rem;
+  --type-paragraph-size: 1rem;
+  --type-paragraph-sm-size: 0.875rem;
+  --type-subheading-size: 0.6875rem;
+
+  /* ── Shape ──────────────────────────────────────────────────────────────
+     Sharp. A hairline does the work a radius or a shadow used to. */
+  --radius-sm: 0px;
+  --radius: 0px;
+  --radius-lg: 0px;
+  --radius-button: 0px;
+  --radius-card: 0px;
+  --radius-input: 0px;
+  --radius-panel: 0px;
+
+  --shadow-soft: none;
+  --shadow-lift: none;
+
+  /* ── Layout ─────────────────────────────────────────────────────────── */
+  --spacing-page: 90rem;
+  --spacing-margin: 1.25rem;
+  --spacing-measure: 34rem;
+  --spacing-hero: auto;
+
+  /* ── Motion ─────────────────────────────────────────────────────────────
+     One slow easing, so every transition feels like the same hand. */
+  --ease-editorial: cubic-bezier(0.25, 0.46, 0.25, 1);
+  --ease-ui: cubic-bezier(0.25, 0.46, 0.25, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-synthesis-weight: none;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-champagne);
+    color: var(--color-forest);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+}
+
+@media (min-width: 640px) {
+  :root {
+    --spacing-margin: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --spacing-margin: 3rem;
+  }
+}
+
+/* ── Editorial type utilities ─────────────────────────────────────────── */
+
+@utility type-hero {
+  font-family: var(--font-display);
+  font-size: var(--type-display-hero);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+@utility type-display-xl {
+  font-family: var(--font-display);
+  font-size: var(--type-display-xl);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+@utility type-display-lg {
+  font-family: var(--font-display);
+  font-size: var(--type-display-lg);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+/* The house section title: capitals, widely spaced, medium weight. */
+@utility type-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* Small uppercase label for eyebrows, field labels and navigation. */
+@utility type-eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+/* The tagline voice. */
+@utility type-tagline {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+@utility type-lede {
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.7;
+  color: var(--color-ink-soft);
+  text-wrap: pretty;
+}
+
+@utility prose-editorial {
+  max-width: var(--spacing-measure);
+  font-size: var(--type-paragraph-lg-size);
+  line-height: 1.8;
+  color: var(--color-ink-soft);
+  text-wrap: pretty;
+}
+
+/* An uppercase link with a hairline beneath that draws away on hover. */
+@utility link-line {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0.35rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  transition: background-size 500ms var(--ease-editorial);
+
+  &:hover {
+    background-position: 100% 100%;
+    background-size: 0% 1px;
+  }
+}
+
+/* ── Fragrance tinting ─────────────────────────────────────────────────────
+   Components set --f-tint / --f-wash / --f-accent / --f-ink inline from the
+   catalogue's palette, and these utilities read them. */
+
+@utility tint-surface {
+  background: var(--f-tint, var(--color-linen));
+  color: var(--f-ink, var(--color-ink));
+}
+
+@utility tint-wash {
+  background: linear-gradient(
+    160deg,
+    var(--f-tint, var(--color-linen)) 0%,
+    var(--f-wash, var(--color-mist)) 100%
+  );
+}
+
+@utility tint-accent-text {
+  color: var(--f-accent, var(--color-gold-ink));
+}
+
+/* ── Layout helpers ───────────────────────────────────────────────────── */
+
+@utility gutter {
+  padding-inline: max(var(--spacing-margin), env(safe-area-inset-left, 0px))
+    max(var(--spacing-margin), env(safe-area-inset-right, 0px));
+}
+
+@utility shell {
+  max-width: var(--spacing-page);
+  margin-inline: auto;
+  padding-inline: max(var(--spacing-margin), env(safe-area-inset-left, 0px))
+    max(var(--spacing-margin), env(safe-area-inset-right, 0px));
+}
+
+@utility rule-top {
+  border-top: 1px solid var(--color-border);
+}
+
+/* ── Surfaces ──────────────────────────────────────────────────────────────
+   The earlier soft, rounded system is retired. These names stay as hooks so
+   existing markup keeps working, but they now produce full-bleed, square,
+   shadowless bands. */
+
+@utility soft-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+@utility soft-card {
+  background: var(--color-cloud);
+}
+
+@utility shadow-soft {
+  box-shadow: none;
+}
+
+@utility shadow-lift {
+  box-shadow: none;
+}
+
+@utility fresh-wash {
+  background: var(--color-linen);
+}
+
+@utility grain {
+  position: relative;
+}
+
+/* ── Vertical rhythm ──────────────────────────────────────────────────── */
+
+@utility band-tight {
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+}
+
+@utility band {
+  padding-block: clamp(5rem, 10vw, 9rem);
+}
+
+@utility band-wide {
+  padding-block: clamp(6.5rem, 14vw, 12rem);
+}
+
+/* ── Motion ───────────────────────────────────────────────────────────── */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility rise {
+  animation: rise-in 900ms var(--ease-editorial) both;
+}
+
+/* The hero's slow push-in on the active banner. */
+@keyframes hero-drift {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Fills a slide's progress line over the slide's dwell time. */
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

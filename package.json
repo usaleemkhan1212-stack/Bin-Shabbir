@@ -1,0 +1,47 @@
+{
+  "name": "bin-shabbir",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bin Shabbir — fragrance house storefront. Next.js, with cart and cash-on-delivery checkout.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "brand:banners": "node scripts/build-banners.mjs",
+    "brand:collections": "node scripts/build-collection-images.mjs",
+    "brand:focus": "node scripts/build-focus-images.mjs",
+    "brand:cards": "node scripts/build-card-images.mjs",
+    "brand:boxes": "node scripts/build-box-images.mjs",
+    "brand:moods": "node scripts/build-mood-images.mjs",
+    "brand:studio": "node scripts/build-studio-images.mjs",
+    "brand:products": "node scripts/build-product-images.mjs"
+  },
+  "engines": {
+    "node": ">=20.9"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "embla-carousel-react": "^8.6.0",
+    "lucide-react": "^1.96.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "magic-string": "^0.30.21"
+  }
+}
