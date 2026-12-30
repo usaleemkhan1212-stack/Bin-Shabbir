@@ -12,12 +12,12 @@ import type { InstagramPost } from "~/lib/instagram";
  * section shows the live feed instead and this list is not used.
  */
 const PINNED: { code: string; date: string }[] = [
-  { code: "DaU4CEnI7Ue", date: "3 July 2026" },
-  { code: "DaSd8J-NOgI", date: "2 July 2026" },
-  { code: "DaPe5rPNNJS", date: "1 July 2026" },
-  { code: "DaNFM3sND1a", date: "30 June 2026" },
-  { code: "DaFk-rhN8o7", date: "27 June 2026" },
-  { code: "DaArGitNiwi", date: "25 June 2026" },
+  { code: "DhkbMEGJlQ9", date: "30 December 2026" },
+  { code: "DhkTuMepE7U", date: "30 December 2026" },
+  { code: "DhiPfIfpzny", date: "29 December 2026" },
+  { code: "DhhwhV6JmxM", date: "29 December 2026" },
+  { code: "DhgGPYhpPH8", date: "28 December 2026" },
+  { code: "Dhfdc5Bplbj", date: "28 December 2026" },
 ];
 
 export const PINNED_INSTAGRAM_POSTS: InstagramPost[] = PINNED.map(

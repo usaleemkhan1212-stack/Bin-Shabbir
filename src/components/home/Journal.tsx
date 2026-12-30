@@ -5,6 +5,7 @@ import { BRAND } from "~/data/brand";
 import { HOME_BANNERS } from "~/data/banners";
 import { BRAND_ASSETS } from "~/data/fragrance-assets";
 import { PINNED_INSTAGRAM_POSTS } from "~/data/instagram-posts";
+import { cx } from "~/lib/cx";
 import type { InstagramPost } from "~/lib/instagram";
 
 /** Horizontal crop per banner, so the scene is kept and the headline is not. */
@@ -39,7 +40,11 @@ function InstagramGrid({ posts }: { posts: InstagramPost[] }) {
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-editorial)] motion-safe:group-hover:scale-105"
+              // Reel covers are tall with the title near the top: crop the foot, not the title.
+              className={cx(
+                "absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-editorial)] motion-safe:group-hover:scale-105",
+                post.isVideo && "object-top",
+              )}
             />
             {post.isVideo ? (
               <span
