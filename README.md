@@ -34,10 +34,11 @@ fruit and musk lowest):
 | 4,250 | Kohsar |
 | 4,000 | Almas |
 
-Delivery is a flat **Rs 200 per order**, added once at checkout.
+Delivery is charged once per order, by city: **Rs 200 in Lahore, Rs 300
+everywhere else**. Checkout asks for the city and adds the right charge.
 
 Both live in one file, [`src/data/prices.ts`](src/data/prices.ts) (`PRICES`
-by handle, and `DELIVERY_FEE`). Cards, product pages, the bag, checkout and
+by handle, and `DELIVERY_FEES`). Cards, product pages, the bag, checkout and
 the WhatsApp message all follow.
 
 ## How an order works

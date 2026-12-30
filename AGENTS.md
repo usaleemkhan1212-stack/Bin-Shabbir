@@ -11,15 +11,16 @@ to the house as a WhatsApp message written by `src/lib/orders.ts`.
 ## Rules this codebase holds to
 
 - **Prices live in one place**, `src/data/prices.ts`: Rs 4,000 – 5,000 per
-  50 ml, set by how costly each fragrance's notes are, plus a flat Rs 200
-  delivery charge per order (`DELIVERY_FEE`), both at the owner's request.
+  50 ml, set by how costly each fragrance's notes are, plus one
+  delivery charge per order (`DELIVERY_FEES`: Rs 200 in Lahore, Rs 300 in
+  other cities), both at the owner's request.
 - **Orders go to WhatsApp**, to `BRAND.whatsapp`. There is no cash on delivery:
   the owner removed it, so do not mention it. Opening WhatsApp is not an
   order; the customer still has to press Send, so never say "order placed".
 - **The catalogue is nine handles**, in `src/data/fragrances.ts`.
 - **Claim nothing the brand document does not support.** No reviews, ratings,
   urgency, stock counts, certifications, awards or delivery times, no
-  delivery charge other than `DELIVERY_FEE`, and no claims about
+  delivery charge other than `DELIVERY_FEES`, and no claims about
   concentration, longevity or sillage.
 - **No invented packaging.** The drawn compositions in
   `src/components/editorial/FragranceVisual.tsx` never depict a bottle, cap,

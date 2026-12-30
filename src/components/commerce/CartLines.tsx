@@ -4,7 +4,7 @@ import { Minus, Plus, X } from "lucide-react";
 
 import { Link } from "~/components/ui/Link";
 import { GENERATED_CARD_IMAGES } from "~/data/card-images.generated";
-import { SIZE_LABEL } from "~/data/prices";
+import { DELIVERY_FEES, SIZE_LABEL } from "~/data/prices";
 import { MAX_QUANTITY, useCart, type PricedLine } from "~/lib/cart";
 import { cx } from "~/lib/cx";
 import { formatRupees } from "~/lib/money";
@@ -141,35 +141,27 @@ export function CartLines({
   );
 }
 
-/** Subtotal, delivery and total, then how orders are placed. */
-export function CartSummary({
-  subtotal,
-  delivery,
-  total,
-  className,
-}: {
-  subtotal: number;
-  delivery: number;
-  total: number;
-  className?: string;
-}) {
+/** The bag's subtotal and both delivery charges; checkout adds the right one. */
+export function CartSummary({ subtotal, className }: { subtotal: number; className?: string }) {
   return (
     <div className={className}>
-      <dl className="grid gap-2 text-sm">
+      <div className="flex items-baseline justify-between">
+        <span className="type-eyebrow text-ink">Subtotal</span>
+        <span className="text-ink text-lg tabular-nums">{formatRupees(subtotal)}</span>
+      </div>
+      <dl className="border-border mt-3 grid gap-2 border-t pt-3 text-sm">
         <div className="flex justify-between">
-          <dt className="text-ink-soft">Subtotal</dt>
-          <dd className="text-ink tabular-nums">{formatRupees(subtotal)}</dd>
+          <dt className="text-ink-soft">Delivery in Lahore</dt>
+          <dd className="text-ink tabular-nums">{formatRupees(DELIVERY_FEES.lahore)}</dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-ink-soft">Delivery</dt>
-          <dd className="text-ink tabular-nums">{formatRupees(delivery)}</dd>
-        </div>
-        <div className="border-border mt-1 flex items-baseline justify-between border-t pt-3">
-          <dt className="type-eyebrow text-ink">Total</dt>
-          <dd className="text-ink text-lg tabular-nums">{formatRupees(total)}</dd>
+          <dt className="text-ink-soft">Delivery to other cities</dt>
+          <dd className="text-ink tabular-nums">{formatRupees(DELIVERY_FEES.otherCities)}</dd>
         </div>
       </dl>
-      <p className="text-ink-faint mt-2 text-[12px] leading-relaxed">Orders are placed on WhatsApp.</p>
+      <p className="text-ink-faint mt-3 text-[12px] leading-relaxed">
+        Delivery is added at checkout. Orders are placed on WhatsApp.
+      </p>
     </div>
   );
 }

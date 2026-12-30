@@ -8,7 +8,9 @@ import { CartLines } from "~/components/commerce/CartLines";
 import { ButtonLink } from "~/components/ui/Button";
 import { Link } from "~/components/ui/Link";
 import { BRAND } from "~/data/brand";
+import { DELIVERY_FEES } from "~/data/prices";
 import { useCart } from "~/lib/cart";
+import { totalsOf } from "~/lib/cart-lines";
 import { cx } from "~/lib/cx";
 import { formatRupees } from "~/lib/money";
 import {
@@ -21,6 +23,13 @@ import {
 } from "~/lib/orders";
 
 export const LAST_ORDER_KEY = "binshabbir.lastOrder";
+
+type Area = "lahore" | "other";
+
+const AREAS: { value: Area; label: string; fee: number }[] = [
+  { value: "lahore", label: "Lahore", fee: DELIVERY_FEES.lahore },
+  { value: "other", label: "Another city", fee: DELIVERY_FEES.otherCities },
+];
 
 const INPUT =
   "border-border focus:border-forest text-ink placeholder:text-ink-faint block w-full border bg-white px-4 py-3 text-base outline-none transition-colors";
@@ -58,9 +67,16 @@ export function CheckoutPage() {
   const cart = useCart();
   // Once an order is handed to WhatsApp the bag is emptied; keep showing what was ordered
   // until the confirmation page takes over.
-  const [placed, setPlaced] = useState<Pick<typeof cart, "lines" | "subtotal" | "delivery" | "total" | "totalQuantity"> | null>(null);
+  const [placed, setPlaced] = useState<Pick<typeof cart, "lines" | "subtotal" | "totalQuantity"> | null>(null);
   const { ready, clear } = cart;
-  const { lines, subtotal, delivery, total, totalQuantity } = placed ?? cart;
+  const { lines, subtotal, totalQuantity } = placed ?? cart;
+  const [area, setArea] = useState<Area | null>(null);
+  const [otherCity, setOtherCity] = useState("");
+  const city = area === "lahore" ? "Lahore" : area === "other" ? otherCity : "";
+  // Until a city is chosen there is no delivery charge to show, only the subtotal.
+  const { delivery, total } = area ? totalsOf(lines, city) : { delivery: null, total: subtotal };
+  const deliveryText = delivery === null ? "Choose your city" : formatRupees(delivery);
+  const totalLabel = delivery === null ? "Total before delivery" : "Total";
   const router = useRouter();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
@@ -70,9 +86,9 @@ export function CheckoutPage() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const details = Object.fromEntries(
-      ["name", "phone", "email", "address", "city", "notes"].map((key) => [key, String(form.get(key) ?? "")]),
+      ["name", "phone", "email", "address", "notes"].map((key) => [key, String(form.get(key) ?? "")]),
     ) as CustomerDetails;
-    const payload = { ...details, lines: lines.map(({ handle, quantity }) => ({ handle, quantity })) };
+    const payload = { ...details, city, lines: lines.map(({ handle, quantity }) => ({ handle, quantity })) };
 
     const check = validateOrder(payload);
     if (!check.ok) {
@@ -104,7 +120,7 @@ export function CheckoutPage() {
     const chat = window.open(url, "_blank");
     if (chat) chat.opener = null;
 
-    setPlaced({ lines, subtotal, delivery, total, totalQuantity });
+    setPlaced({ lines, subtotal, totalQuantity });
     clear();
     router.push(`/order/confirmed?n=${encodeURIComponent(order.number)}`);
   }
@@ -144,7 +160,10 @@ export function CheckoutPage() {
               Your order{ready ? ` (${totalQuantity})` : ""}
               <ChevronDown size={14} strokeWidth={1.5} aria-hidden="true" className="transition-transform group-open/summary:rotate-180" />
             </span>
-            <span className="text-ink text-base tabular-nums">{formatRupees(total)}</span>
+            <span className="text-ink text-base tabular-nums">
+              {formatRupees(total)}
+              {delivery === null ? <span className="text-ink-soft text-[13px]"> + delivery</span> : null}
+            </span>
           </summary>
           <div className="border-border border-t px-5 pt-5 pb-5">
             {ready ? <CartLines lines={lines} editable={false} /> : null}
@@ -155,7 +174,7 @@ export function CheckoutPage() {
               </div>
               <div className="flex justify-between">
                 <dt className="text-ink-soft">Delivery</dt>
-                <dd className="text-ink tabular-nums">{formatRupees(delivery)}</dd>
+                <dd className="text-ink tabular-nums">{deliveryText}</dd>
               </div>
             </dl>
           </div>
@@ -188,6 +207,61 @@ export function CheckoutPage() {
             </Field>
           </div>
 
+          <fieldset aria-describedby={area ? undefined : describedBy("city")}>
+            <legend className="type-eyebrow text-ink mb-2">City</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {AREAS.map(({ value, label, fee }, index) => (
+                <label
+                  key={value}
+                  className={cx(
+                    "has-focus-visible:outline-forest flex min-h-14 cursor-pointer items-center gap-3 border bg-white px-4 py-3 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
+                    area === value ? "border-forest" : "border-border hover:border-forest/50",
+                  )}
+                >
+                  <input
+                    // The first choice takes focus when no city has been given.
+                    id={index === 0 && area !== "other" ? "checkout-city" : undefined}
+                    type="radio"
+                    name="area"
+                    value={value}
+                    checked={area === value}
+                    onChange={() => {
+                      setArea(value);
+                      setErrors(({ city: _city, ...rest }) => rest);
+                    }}
+                    className="accent-forest size-4 shrink-0"
+                  />
+                  <span className="text-ink flex-1 text-base">{label}</span>
+                  <span className="text-ink-soft text-[13px] whitespace-nowrap tabular-nums">Delivery {formatRupees(fee)}</span>
+                </label>
+              ))}
+            </div>
+            {area === "other" ? (
+              <div className="mt-3">
+                <input
+                  id="checkout-city"
+                  aria-label="City name"
+                  placeholder="Your city"
+                  autoComplete="address-level2"
+                  value={otherCity}
+                  onChange={(event) => {
+                    setOtherCity(event.target.value);
+                    setErrors(({ city: _city, ...rest }) => rest);
+                  }}
+                  required
+                  className={INPUT}
+                  aria-invalid={!!errors.city}
+                  aria-describedby={describedBy("city")}
+                />
+              </div>
+            ) : null}
+            {errors.city ? (
+              <p id="checkout-city-error" className="text-critical mt-1.5 text-[13px]">
+                {errors.city}
+              </p>
+            ) : null}
+          </fieldset>
+
           <Field id="checkout-address" label="Address" error={errors.address}>
             <textarea
               id="checkout-address"
@@ -200,10 +274,6 @@ export function CheckoutPage() {
               aria-invalid={!!errors.address}
               aria-describedby={describedBy("address")}
             />
-          </Field>
-
-          <Field id="checkout-city" label="City" error={errors.city}>
-            <input id="checkout-city" name="city" autoComplete="address-level2" required className={INPUT} aria-invalid={!!errors.city} aria-describedby={describedBy("city")} />
           </Field>
 
           <Field id="checkout-notes" label="Order notes" optional>
@@ -231,7 +301,7 @@ export function CheckoutPage() {
             className="bg-forest text-paper hover:bg-forest-deep inline-flex h-14 w-full items-center justify-center gap-2.5 text-[11px] font-medium tracking-[0.22em] uppercase transition-colors disabled:opacity-50"
           >
             <MessageCircle size={15} strokeWidth={1.5} aria-hidden="true" />
-            {busy ? "Opening WhatsApp…" : `Order on WhatsApp${lines.length ? ` · ${formatRupees(total)}` : ""}`}
+            {busy ? "Opening WhatsApp…" : `Order on WhatsApp${lines.length && delivery !== null ? ` · ${formatRupees(total)}` : ""}`}
           </button>
           <p className="text-ink-faint -mt-2 text-center text-[12px]">
             Changed your mind?{" "}
@@ -254,10 +324,10 @@ export function CheckoutPage() {
               </div>
               <div className="flex justify-between">
                 <dt className="text-ink-soft">Delivery</dt>
-                <dd className="text-ink tabular-nums">{formatRupees(delivery)}</dd>
+                <dd className="text-ink tabular-nums">{deliveryText}</dd>
               </div>
               <div className="border-border mt-2 flex items-baseline justify-between border-t pt-4">
-                <dt className="type-eyebrow text-ink">Total</dt>
+                <dt className="type-eyebrow text-ink">{totalLabel}</dt>
                 <dd className="text-ink text-lg tabular-nums">{formatRupees(total)}</dd>
               </div>
             </dl>

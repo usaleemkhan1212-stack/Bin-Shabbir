@@ -4,7 +4,7 @@
  */
 
 import { getFragrance } from "~/data/fragrances";
-import { DELIVERY_FEE, priceFor } from "~/data/prices";
+import { deliveryFeeFor, priceFor } from "~/data/prices";
 import type { Fragrance } from "~/data/types";
 
 export const MAX_QUANTITY = 10;
@@ -48,9 +48,9 @@ export function subtotalOf(lines: PricedLine[]): number {
 
 export type Totals = { subtotal: number; delivery: number; total: number };
 
-/** Bottles, plus one flat delivery charge when there is anything to deliver. */
-export function totalsOf(lines: PricedLine[]): Totals {
+/** Bottles, plus the city's delivery charge when there is anything to deliver. */
+export function totalsOf(lines: PricedLine[], city: string): Totals {
   const subtotal = subtotalOf(lines);
-  const delivery = subtotal > 0 ? DELIVERY_FEE : 0;
+  const delivery = subtotal > 0 ? deliveryFeeFor(city) : 0;
   return { subtotal, delivery, total: subtotal + delivery };
 }

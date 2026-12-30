@@ -5,7 +5,7 @@ import { ButtonLink } from "~/components/ui/Button";
 import { useCart } from "~/lib/cart";
 
 export function CartPage() {
-  const { lines, subtotal, delivery, total, totalQuantity, ready } = useCart();
+  const { lines, subtotal, totalQuantity, ready } = useCart();
 
   return (
     <main id="main-content" tabIndex={-1} className="flex-1">
@@ -33,7 +33,7 @@ export function CartPage() {
           <div className="grid gap-12 lg:grid-cols-[1fr_22rem] lg:gap-16">
             <CartLines lines={lines} />
             <aside className="border-border h-fit border p-6 sm:p-8 lg:sticky lg:top-28">
-              <CartSummary subtotal={subtotal} delivery={delivery} total={total} />
+              <CartSummary subtotal={subtotal} />
               <ButtonLink to="/checkout" size="lg" className="mt-6 w-full">
                 Checkout
               </ButtonLink>

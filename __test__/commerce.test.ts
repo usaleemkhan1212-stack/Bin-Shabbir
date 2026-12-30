@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { FRAGRANCES } from "../src/data/fragrances.ts";
-import { DELIVERY_FEE, priceFor } from "../src/data/prices.ts";
+import { DELIVERY_FEES, deliveryFeeFor, priceFor } from "../src/data/prices.ts";
 import { priceLines, sanitizeLines, subtotalOf, totalsOf } from "../src/lib/cart-lines.ts";
 import { loadCatalog, loadCollection, loadFragrance } from "../src/lib/catalog.ts";
 import { formatRupees } from "../src/lib/money.ts";
@@ -82,11 +82,19 @@ describe("cart lines", () => {
     expect(subtotalOf(priced)).toBe(2 * priceFor(a!.handle) + priceFor(b!.handle));
   });
 
-  it("adds one flat Rs 200 delivery charge, and none to an empty bag", () => {
-    expect(DELIVERY_FEE).toBe(200);
+  it("charges Rs 200 for Lahore, however it is written, and Rs 300 elsewhere", () => {
+    expect(DELIVERY_FEES).toEqual({ lahore: 200, otherCities: 300 });
+    for (const city of ["Lahore", " lahore ", "LAHORE", "Lahore Cantt", "Lahor", "LHR", "لاہور"])
+      expect(deliveryFeeFor(city), city).toBe(200);
+    for (const city of ["Karachi", "Islamabad", "Multan", "New Lahore Road, Sheikhupura", ""])
+      expect(deliveryFeeFor(city), city).toBe(300);
+  });
+
+  it("adds delivery once per order, and none to an empty bag", () => {
     const priced = priceLines([{ handle: "almas", quantity: 3 }]);
-    expect(totalsOf(priced)).toEqual({ subtotal: 12000, delivery: 200, total: 12200 });
-    expect(totalsOf([])).toEqual({ subtotal: 0, delivery: 0, total: 0 });
+    expect(totalsOf(priced, "Lahore")).toEqual({ subtotal: 12000, delivery: 200, total: 12200 });
+    expect(totalsOf(priced, "Karachi")).toEqual({ subtotal: 12000, delivery: 300, total: 12300 });
+    expect(totalsOf([], "Lahore")).toEqual({ subtotal: 0, delivery: 0, total: 0 });
   });
 });
 
@@ -119,7 +127,7 @@ describe("orders", () => {
     const message = orderText(buildOrder(result.customer, result.lines, "BS-TEST"));
     expect(message).toContain("*New order BS-TEST*");
     expect(message).toContain("2 × Naqsh (50 ml) = Rs 10,000");
-    expect(message).toContain("Delivery: Rs 200");
+    expect(message).toContain("Delivery (Lahore): Rs 200");
     expect(message).toContain("*Total: Rs 10,200*");
     expect(message).toContain("Address: House 12, Street 4, Gulberg III");
     expect(message).not.toMatch(/cash|email/i);

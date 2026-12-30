@@ -72,8 +72,8 @@ export function validateOrder(
   else customer.phone = phone;
 
   if (customer.email && !EMAIL.test(customer.email)) errors.email = "That email does not look right.";
+  if (customer.city.length < 2) errors.city = "Please tell us your city.";
   if (customer.address.length < 10) errors.address = "Please enter your full delivery address.";
-  if (customer.city.length < 2) errors.city = "Please enter your city.";
 
   const lines = priceLines(sanitizeLines(input.lines));
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
@@ -107,7 +107,7 @@ export function buildOrder(customer: CustomerDetails, lines: PricedLine[], numbe
       lineTotal: line.lineTotal,
     })),
     itemCount: lines.reduce((sum, line) => sum + line.quantity, 0),
-    ...totalsOf(lines),
+    ...totalsOf(lines, customer.city),
     currency: "PKR",
   };
 }
@@ -123,7 +123,7 @@ export function orderText(order: Order): string {
     ),
     "",
     `Subtotal: ${formatRupees(order.subtotal)}`,
-    `Delivery: ${formatRupees(order.delivery)}`,
+    `Delivery (${customer.city}): ${formatRupees(order.delivery)}`,
     `*Total: ${formatRupees(order.total)}*`,
     "",
     `Name: ${customer.name}`,

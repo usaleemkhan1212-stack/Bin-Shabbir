@@ -77,7 +77,7 @@ export function OrderConfirmedPage() {
                 </li>
               ))}
               <li className="flex justify-between gap-4">
-                <span className="text-ink-soft">Delivery</span>
+                <span className="text-ink-soft">Delivery, {order.customer.city}</span>
                 <span className="text-ink tabular-nums">{formatRupees(order.delivery)}</span>
               </li>
             </ul>

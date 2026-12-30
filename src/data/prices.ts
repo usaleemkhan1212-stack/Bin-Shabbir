@@ -7,7 +7,7 @@
  * labdanum, benzoin, incense), vetiver, oakmoss, leather and vanilla after;
  * citrus, fruit, green notes and musk the least. Change a figure here and it
  * changes everywhere: cards, product pages, Scent Studio, bag, checkout and
- * the order email.
+ * the WhatsApp message.
  */
 
 export const CURRENCY = "PKR";
@@ -15,8 +15,17 @@ export const CURRENCY = "PKR";
 /** The one size the house sells today. */
 export const SIZE_LABEL = "50 ml";
 
-/** Flat delivery charge per order, added once at checkout. */
-export const DELIVERY_FEE = 200;
+/** Delivery charge per order, whatever the number of bottles, by city. */
+export const DELIVERY_FEES = { lahore: 200, otherCities: 300 } as const;
+
+/** Lahore however people write it: "Lahore", "lahore cantt", "LHR", "لاہور". */
+export function isLahore(city: string): boolean {
+  return /^(lahore?\b|lhr\b|لاہور|لاهور)/i.test(city.trim());
+}
+
+export function deliveryFeeFor(city: string): number {
+  return isLahore(city) ? DELIVERY_FEES.lahore : DELIVERY_FEES.otherCities;
+}
 
 const DEFAULT_PRICE = 4000;
 

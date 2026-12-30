@@ -14,7 +14,7 @@ import { cx } from "~/lib/cx";
  * icon is pressed. Escape, the backdrop or the close button shut it.
  */
 export function CartDrawer() {
-  const { lines, subtotal, delivery, total, totalQuantity, drawerOpen, closeDrawer } = useCart();
+  const { lines, subtotal, totalQuantity, drawerOpen, closeDrawer } = useCart();
   const pathname = usePathname();
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -92,7 +92,7 @@ export function CartDrawer() {
               <CartLines lines={lines} onNavigate={closeDrawer} />
             </div>
             <div className="border-border border-t px-6 py-6">
-              <CartSummary subtotal={subtotal} delivery={delivery} total={total} />
+              <CartSummary subtotal={subtotal} />
               <ButtonLink to="/checkout" size="lg" className="mt-5 w-full" onClick={closeDrawer}>
                 Checkout
               </ButtonLink>
