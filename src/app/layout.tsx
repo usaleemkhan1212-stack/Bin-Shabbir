@@ -11,7 +11,7 @@ import { MODE } from "~/lib/mode";
 import "~/styles/app.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.binshabbir.pk"),
   title: { default: `${BRAND.name} — The Scent Atelier`, template: `%s · ${BRAND.name}` },
   description:
     "Nine fragrances from a Pakistani house built on a family name. Find the one with your name on it.",
