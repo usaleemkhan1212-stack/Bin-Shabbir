@@ -14,6 +14,7 @@ import {
 } from "~/lib/cart-drawer";
 import { cx } from "~/lib/cx";
 import type { StorefrontMode } from "~/lib/mode";
+import { whatsappUrl } from "~/lib/orders";
 
 const ICON_BUTTON =
   "inline-flex h-11 w-11 items-center justify-center text-ink transition-opacity hover:opacity-60";
@@ -196,6 +197,14 @@ function MobileNav({ mode }: { mode: StorefrontMode }) {
                 </Link>
               </>
             ) : null}
+            <a
+              href={whatsappUrl()}
+              target="_blank"
+              rel="noreferrer"
+              className="type-eyebrow text-ink-soft hover:text-ink"
+            >
+              WhatsApp {BRAND.whatsappDisplay}
+            </a>
             <a
               href={BRAND.instagram}
               target="_blank"

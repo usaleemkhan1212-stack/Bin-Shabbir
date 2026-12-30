@@ -1,23 +1,21 @@
 # Bin Shabbir — storefront development
 
 A Next.js (App Router) storefront for a Pakistani fragrance house, with a bag
-and a cash-on-delivery checkout. Read `README.md` first: it covers prices,
+and ordering through WhatsApp. Read `README.md` first: it covers prices,
 how orders flow, the environment variables and the image pipelines.
 
 It was ported from a Shopify Hydrogen version (kept separately). There is no
 Shopify here: the catalogue is local, the bag is in the browser, and orders go
-to the house through `src/lib/order-delivery.ts`.
+to the house as a WhatsApp message written by `src/lib/orders.ts`.
 
 ## Rules this codebase holds to
 
 - **Prices live in one place**, `src/data/prices.ts`: Rs 4,000 – 5,000 per
   50 ml, set by how costly each fragrance's notes are, plus a flat Rs 200
   delivery charge per order (`DELIVERY_FEE`), both at the owner's request.
-  The order endpoint always recomputes totals from that file and never trusts
-  a price sent by the browser.
-- **An order is placed only when the house will see it.** With no delivery
-  channel configured in production, `/api/orders` refuses rather than
-  pretending. Keep it that way.
+- **Orders go to WhatsApp**, to `BRAND.whatsapp`. There is no cash on delivery:
+  the owner removed it, so do not mention it. Opening WhatsApp is not an
+  order; the customer still has to press Send, so never say "order placed".
 - **The catalogue is nine handles**, in `src/data/fragrances.ts`.
 - **Claim nothing the brand document does not support.** No reviews, ratings,
   urgency, stock counts, certifications, awards or delivery times, no

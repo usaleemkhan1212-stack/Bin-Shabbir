@@ -2,7 +2,7 @@
   "name": "bin-shabbir",
   "version": "1.0.0",
   "private": true,
-  "description": "Bin Shabbir — fragrance house storefront. Next.js, with cart and cash-on-delivery checkout.",
+  "description": "Bin Shabbir — fragrance house storefront. Next.js, with a bag and WhatsApp ordering.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -28,7 +28,6 @@
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {

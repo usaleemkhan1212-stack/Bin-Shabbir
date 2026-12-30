@@ -141,7 +141,7 @@ export function CartLines({
   );
 }
 
-/** Subtotal, delivery and total, then the payment line. */
+/** Subtotal, delivery and total, then how orders are placed. */
 export function CartSummary({
   subtotal,
   delivery,
@@ -169,7 +169,7 @@ export function CartSummary({
           <dd className="text-ink text-lg tabular-nums">{formatRupees(total)}</dd>
         </div>
       </dl>
-      <p className="text-ink-faint mt-2 text-[12px] leading-relaxed">Cash on delivery: pay when your order arrives.</p>
+      <p className="text-ink-faint mt-2 text-[12px] leading-relaxed">Orders are placed on WhatsApp.</p>
     </div>
   );
 }

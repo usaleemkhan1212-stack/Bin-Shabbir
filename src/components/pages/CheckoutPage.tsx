@@ -1,16 +1,24 @@
 "use client";
 
-import { ChevronDown, Lock } from "lucide-react";
+import { ChevronDown, MessageCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 
 import { CartLines } from "~/components/commerce/CartLines";
 import { ButtonLink } from "~/components/ui/Button";
 import { Link } from "~/components/ui/Link";
+import { BRAND } from "~/data/brand";
 import { useCart } from "~/lib/cart";
 import { cx } from "~/lib/cx";
 import { formatRupees } from "~/lib/money";
-import { validateOrder, type CustomerDetails, type FieldErrors } from "~/lib/orders";
+import {
+  buildOrder,
+  orderText,
+  validateOrder,
+  whatsappUrl,
+  type CustomerDetails,
+  type FieldErrors,
+} from "~/lib/orders";
 
 export const LAST_ORDER_KEY = "binshabbir.lastOrder";
 
@@ -48,7 +56,7 @@ function Field({
 
 export function CheckoutPage() {
   const cart = useCart();
-  // Once an order is placed the bag is emptied; keep showing what was ordered
+  // Once an order is handed to WhatsApp the bag is emptied; keep showing what was ordered
   // until the confirmation page takes over.
   const [placed, setPlaced] = useState<Pick<typeof cart, "lines" | "subtotal" | "delivery" | "total" | "totalQuantity"> | null>(null);
   const { ready, clear } = cart;
@@ -58,12 +66,12 @@ export function CheckoutPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const details = Object.fromEntries(
-      ["name", "phone", "email", "address", "city", "notes", "company"].map((key) => [key, String(form.get(key) ?? "")]),
-    ) as CustomerDetails & { company: string };
+      ["name", "phone", "email", "address", "city", "notes"].map((key) => [key, String(form.get(key) ?? "")]),
+    ) as CustomerDetails;
     const payload = { ...details, lines: lines.map(({ handle, quantity }) => ({ handle, quantity })) };
 
     const check = validateOrder(payload);
@@ -75,37 +83,30 @@ export function CheckoutPage() {
       return;
     }
 
+    const order = buildOrder(check.customer, check.lines);
+    const url = whatsappUrl(orderText(order));
+
     setBusy(true);
     setErrors({});
     setMessage(null);
+
+    // Keep the order first, so the next page can reopen WhatsApp if needed.
     try {
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const result = (await response.json()) as
-        | { ok: true; order: { number: string; subtotal: number; delivery: number; total: number; itemCount: number; lines: unknown[] } }
-        | { ok: false; message: string; errors?: FieldErrors };
-
-      if (!result.ok) {
-        setErrors(result.errors ?? {});
-        setMessage(result.message);
-        setBusy(false);
-        return;
-      }
-
-      sessionStorage.setItem(
-        LAST_ORDER_KEY,
-        JSON.stringify({ ...result.order, name: check.customer.name, phone: check.customer.phone, city: check.customer.city }),
-      );
-      setPlaced({ lines, subtotal, delivery, total, totalQuantity });
-      clear();
-      router.push(`/order/confirmed?n=${encodeURIComponent(result.order.number)}`);
+      sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ ...order, url }));
     } catch {
-      setMessage("We could not reach the shop just now. Please check your connection and try again.");
-      setBusy(false);
+      // No storage: go straight to WhatsApp and leave the bag as it is.
+      window.location.href = url;
+      return;
     }
+
+    // Must happen inside the click, or browsers block it as a pop-up. If it is
+    // blocked anyway, the next page has its own WhatsApp button.
+    const chat = window.open(url, "_blank");
+    if (chat) chat.opener = null;
+
+    setPlaced({ lines, subtotal, delivery, total, totalQuantity });
+    clear();
+    router.push(`/order/confirmed?n=${encodeURIComponent(order.number)}`);
   }
 
   if (ready && lines.length === 0 && !busy) {
@@ -128,9 +129,9 @@ export function CheckoutPage() {
       <header className="bg-linen py-12 sm:py-16">
         <div className="shell">
           <p className="type-eyebrow text-ink-faint">Checkout</p>
-          <h1 className="type-display-xl text-forest mt-4">Cash on delivery.</h1>
+          <h1 className="type-display-xl text-forest mt-4">Order on WhatsApp.</h1>
           <p className="type-lede mt-4 max-w-xl">
-            Tell us where to send it. You pay in cash when your order arrives.
+            Tell us where to send it. We write the message for you; you press Send.
           </p>
         </div>
       </header>
@@ -209,26 +210,13 @@ export function CheckoutPage() {
             <textarea id="checkout-notes" name="notes" rows={2} placeholder="Anything we should know" className={cx(INPUT, "resize-y")} />
           </Field>
 
-          {/* Hidden from people; bots fill it in. */}
-          <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-            <label htmlFor="checkout-company">Company</label>
-            <input id="checkout-company" name="company" tabIndex={-1} autoComplete="off" />
-          </div>
-
           <div className="border-border border-t pt-6">
-            <h2 className="type-title text-ink text-[1.05rem]">Payment</h2>
-            <div className="border-forest bg-paper mt-4 flex items-start gap-3 border p-4">
-              <span aria-hidden="true" className="border-forest mt-1 grid size-4 place-items-center rounded-full border">
-                <span className="bg-forest size-2 rounded-full" />
-              </span>
-              <div>
-                <p className="text-ink text-sm font-medium">Cash on delivery</p>
-                <p className="text-ink-soft mt-1 text-[13px] leading-relaxed">
-                  Pay {lines.length ? formatRupees(total) : ""} in cash when your order arrives. We will call
-                  this number to confirm your order before it is sent.
-                </p>
-              </div>
-            </div>
+            <h2 className="type-title text-ink text-[1.05rem]">How it works</h2>
+            <p className="text-ink-soft mt-3 text-[14px] leading-relaxed">
+              WhatsApp opens with your order already written, addressed to us at{" "}
+              <span className="text-ink whitespace-nowrap">{BRAND.whatsappDisplay}</span>. Press Send, and we will
+              confirm your order and payment with you in the chat.
+            </p>
           </div>
 
           {message ? (
@@ -242,8 +230,8 @@ export function CheckoutPage() {
             disabled={busy || !ready}
             className="bg-forest text-paper hover:bg-forest-deep inline-flex h-14 w-full items-center justify-center gap-2.5 text-[11px] font-medium tracking-[0.22em] uppercase transition-colors disabled:opacity-50"
           >
-            <Lock size={13} strokeWidth={1.5} aria-hidden="true" />
-            {busy ? "Placing your order…" : `Place order${lines.length ? ` · ${formatRupees(total)}` : ""}`}
+            <MessageCircle size={15} strokeWidth={1.5} aria-hidden="true" />
+            {busy ? "Opening WhatsApp…" : `Order on WhatsApp${lines.length ? ` · ${formatRupees(total)}` : ""}`}
           </button>
           <p className="text-ink-faint -mt-2 text-center text-[12px]">
             Changed your mind?{" "}

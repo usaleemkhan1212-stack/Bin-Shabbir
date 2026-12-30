@@ -6,7 +6,7 @@
  * Kept in the browser (localStorage), as a list of fragrance handles and
  * quantities. Prices are never stored with a line: they are read from
  * `src/data/prices.ts` every time, so a cart saved last week shows today's
- * price, and the server recomputes every total again when an order is placed.
+ * price.
  */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -22,7 +22,7 @@ type CartContextValue = {
   totalQuantity: number;
   subtotal: number;
   delivery: number;
-  /** Subtotal plus delivery: what is collected in cash. */
+  /** Subtotal plus delivery: what the customer pays. */
   total: number;
   /** False until the saved cart has been read, so counts do not flash 0. */
   ready: boolean;

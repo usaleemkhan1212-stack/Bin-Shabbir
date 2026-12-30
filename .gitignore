@@ -5,6 +5,5 @@ out/
 .env
 .env.local
 .env*.local
-/orders/
 .DS_Store
 Thumbs.db

@@ -7,6 +7,7 @@ import { Link } from "~/components/ui/Link";
 
 import { Logotype } from "~/components/chrome/Logo";
 import { BRAND, FOOTER_GROUPS, NEWSLETTER } from "~/data/brand";
+import { whatsappUrl } from "~/lib/orders";
 
 type NewsletterResult = { status: "subscribed" | "unconfigured" | "invalid"; message: string };
 
@@ -110,6 +111,20 @@ export function SiteFooter() {
               <ul className="mt-6 flex flex-col gap-3">
                 <li>
                   <a
+                    href={whatsappUrl()}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-paper/70 hover:text-paper inline-flex items-center gap-1 text-sm transition-colors"
+                  >
+                    WhatsApp
+                    <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+                  </a>
+                </li>
+                <li>
+                  <span className="text-paper/45 text-sm">{BRAND.whatsappDisplay}</span>
+                </li>
+                <li>
+                  <a
                     href={BRAND.instagram}
                     target="_blank"
                     rel="noreferrer"
@@ -134,7 +149,6 @@ export function SiteFooter() {
           </div>
 
           <div className="text-paper/50 flex flex-col gap-2 text-xs sm:items-end">
-            <p>Payment: cash on delivery</p>
             <p>
               © {year} {BRAND.name}. Made in {BRAND.origin}.
             </p>

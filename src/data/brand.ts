@@ -17,6 +17,9 @@ export const BRAND = {
   origin: "Pakistan",
   instagram: "https://www.instagram.com/binshabbirofficial/",
   instagramHandle: "@binshabbirofficial",
+  /** The official WhatsApp, where every order arrives. Digits only, for wa.me links. */
+  whatsapp: "923077744468",
+  whatsappDisplay: "+92 307 7744468",
   preparedBy: "The Digital Marketing Services",
 } as const;
 

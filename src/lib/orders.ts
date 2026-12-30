@@ -1,12 +1,16 @@
 /**
- * Cash-on-delivery orders: validation and pricing.
+ * WhatsApp orders: validation, pricing and the message itself.
  *
- * Pure functions, shared by the checkout form (for instant feedback) and the
- * `/api/orders` endpoint (which is the authority). The server never trusts a
- * price from the browser: it recomputes every line from `src/data/prices.ts`.
+ * Checkout turns the bag and the customer's details into one written message
+ * and opens it in WhatsApp, addressed to the house. The customer presses Send.
+ * They can edit the text first, so the house should check totals against
+ * `src/data/prices.ts` when confirming.
  */
 
+import { BRAND } from "~/data/brand";
+import { SIZE_LABEL } from "~/data/prices";
 import { priceLines, sanitizeLines, totalsOf, type PricedLine } from "~/lib/cart-lines";
+import { formatRupees } from "~/lib/money";
 
 export const MAX_ITEMS_PER_ORDER = 30;
 
@@ -19,22 +23,20 @@ export type CustomerDetails = {
   notes: string;
 };
 
-export type OrderRequest = CustomerDetails & { lines: unknown; company?: unknown };
+export type OrderRequest = CustomerDetails & { lines: unknown };
 
 export type FieldErrors = Partial<Record<keyof CustomerDetails | "lines", string>>;
 
 export type Order = {
   number: string;
-  placedAt: string;
   customer: CustomerDetails;
   lines: { handle: string; name: string; size: string; quantity: number; unitPrice: number; lineTotal: number }[];
   itemCount: number;
   subtotal: number;
   delivery: number;
-  /** Subtotal plus delivery: the cash to collect. */
+  /** Subtotal plus delivery. */
   total: number;
   currency: "PKR";
-  payment: "Cash on delivery";
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -95,12 +97,11 @@ export function orderNumber(date = new Date(), random: () => number = Math.rando
 export function buildOrder(customer: CustomerDetails, lines: PricedLine[], number = orderNumber()): Order {
   return {
     number,
-    placedAt: new Date().toISOString(),
     customer,
     lines: lines.map((line) => ({
       handle: line.handle,
       name: line.fragrance.name,
-      size: "50 ml",
+      size: SIZE_LABEL,
       quantity: line.quantity,
       unitPrice: line.unitPrice,
       lineTotal: line.lineTotal,
@@ -108,31 +109,34 @@ export function buildOrder(customer: CustomerDetails, lines: PricedLine[], numbe
     itemCount: lines.reduce((sum, line) => sum + line.quantity, 0),
     ...totalsOf(lines),
     currency: "PKR",
-    payment: "Cash on delivery",
   };
 }
 
-/** Plain-text summary, for the owner's email and the order log. */
+/** The WhatsApp message. Asterisks are WhatsApp's own bold. */
 export function orderText(order: Order): string {
-  const rupees = (n: number) => `Rs ${n.toLocaleString("en-PK")}`;
   const { customer } = order;
   return [
-    `New order ${order.number}`,
-    `Placed ${order.placedAt}`,
+    `*New order ${order.number}*`,
     "",
     ...order.lines.map(
-      (line) => `${line.quantity} × ${line.name} (${line.size}) @ ${rupees(line.unitPrice)} = ${rupees(line.lineTotal)}`,
+      (line) => `${line.quantity} × ${line.name} (${line.size}) = ${formatRupees(line.lineTotal)}`,
     ),
     "",
-    `Subtotal:         ${rupees(order.subtotal)}`,
-    `Delivery:         ${rupees(order.delivery)}`,
-    `Total to collect: ${rupees(order.total)} (${order.payment})`,
+    `Subtotal: ${formatRupees(order.subtotal)}`,
+    `Delivery: ${formatRupees(order.delivery)}`,
+    `*Total: ${formatRupees(order.total)}*`,
     "",
-    `Name:    ${customer.name}`,
-    `Phone:   ${customer.phone}`,
-    `Email:   ${customer.email || "—"}`,
+    `Name: ${customer.name}`,
+    `Phone: ${customer.phone}`,
+    ...(customer.email ? [`Email: ${customer.email}`] : []),
     `Address: ${customer.address}`,
-    `City:    ${customer.city}`,
-    `Notes:   ${customer.notes || "—"}`,
+    `City: ${customer.city}`,
+    ...(customer.notes ? [`Notes: ${customer.notes}`] : []),
   ].join("\n");
+}
+
+/** A chat with the house, with a message already typed when one is given. */
+export function whatsappUrl(message?: string): string {
+  const base = `https://wa.me/${BRAND.whatsapp}`;
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }

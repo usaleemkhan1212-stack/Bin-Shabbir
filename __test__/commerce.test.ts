@@ -5,7 +5,7 @@ import { DELIVERY_FEE, priceFor } from "../src/data/prices.ts";
 import { priceLines, sanitizeLines, subtotalOf, totalsOf } from "../src/lib/cart-lines.ts";
 import { loadCatalog, loadCollection, loadFragrance } from "../src/lib/catalog.ts";
 import { formatRupees } from "../src/lib/money.ts";
-import { buildOrder, normalizePhone, orderNumber, orderText, validateOrder } from "../src/lib/orders.ts";
+import { buildOrder, normalizePhone, orderNumber, orderText, validateOrder, whatsappUrl } from "../src/lib/orders.ts";
 
 const VALID = {
   name: "Ayesha Khan",
@@ -111,8 +111,22 @@ describe("orders", () => {
     expect(order.total).toBe(10200);
     expect(order.itemCount).toBe(2);
     expect(order.customer.phone).toBe("+923001234567");
-    expect(orderText(order)).toContain("Delivery:         Rs 200");
-    expect(orderText(order)).toContain("Total to collect: Rs 10,200 (Cash on delivery)");
+  });
+
+  it("writes the whole order into a WhatsApp message to the house", () => {
+    const result = validateOrder({ ...VALID, notes: "Ring & wait #2", lines });
+    if (!result.ok) throw new Error("expected a valid order");
+    const message = orderText(buildOrder(result.customer, result.lines, "BS-TEST"));
+    expect(message).toContain("*New order BS-TEST*");
+    expect(message).toContain("2 × Naqsh (50 ml) = Rs 10,000");
+    expect(message).toContain("Delivery: Rs 200");
+    expect(message).toContain("*Total: Rs 10,200*");
+    expect(message).toContain("Address: House 12, Street 4, Gulberg III");
+    expect(message).not.toMatch(/cash|email/i);
+
+    const url = new URL(whatsappUrl(message));
+    expect(url.origin + url.pathname).toBe("https://wa.me/923077744468");
+    expect(url.searchParams.get("text")).toBe(message);
   });
 
   it("reports each missing field", () => {

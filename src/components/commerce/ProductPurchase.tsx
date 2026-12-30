@@ -47,7 +47,7 @@ export function ProductPurchase({ entry }: { entry: CatalogEntry }) {
   return (
     <div className="border-border mt-8 border-t pt-8">
       <p className="type-display-lg text-forest text-[1.75rem] tabular-nums">{formatPrice(variant.price)}</p>
-      <p className="text-ink-faint mt-1 text-[12px]">Pay in cash when your order arrives.</p>
+      <p className="text-ink-faint mt-1 text-[12px]">Order on WhatsApp.</p>
 
       <div className="mt-7">
         <p className="type-eyebrow text-ink-faint mb-3">Size</p>

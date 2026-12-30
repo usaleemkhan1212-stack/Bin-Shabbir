@@ -1,23 +1,16 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { ButtonLink } from "~/components/ui/Button";
+import { BRAND } from "~/data/brand";
 import { formatRupees } from "~/lib/money";
+import { whatsappUrl, type Order } from "~/lib/orders";
 
-type LastOrder = {
-  number: string;
-  subtotal: number;
-  delivery: number;
-  total: number;
-  itemCount: number;
-  name: string;
-  phone: string;
-  city: string;
-  lines: { name: string; quantity: number; lineTotal: number }[];
-};
+/** The order as checkout kept it, with its ready-written WhatsApp link. */
+type LastOrder = Order & { url: string };
 
 export function OrderConfirmedPage() {
   const params = useSearchParams();
@@ -42,11 +35,11 @@ export function OrderConfirmedPage() {
     <main id="main-content" tabIndex={-1} className="flex-1">
       <div className="shell max-w-2xl py-20 sm:py-28">
         <span className="bg-forest text-paper grid size-12 place-items-center rounded-full">
-          <Check size={20} strokeWidth={1.5} aria-hidden="true" />
+          <MessageCircle size={20} strokeWidth={1.5} aria-hidden="true" />
         </span>
-        <p className="type-eyebrow text-gold-ink mt-8">Order placed</p>
+        <p className="type-eyebrow text-gold-ink mt-8">One last step</p>
         <h1 className="type-display-xl text-forest mt-4">
-          {order ? `Thank you, ${order.name.split(" ")[0]}.` : "Thank you."}
+          Press Send in WhatsApp.
         </h1>
         {number ? (
           <p className="text-ink mt-6 text-lg">
@@ -54,8 +47,22 @@ export function OrderConfirmedPage() {
           </p>
         ) : null}
         <p className="prose-editorial mt-4">
-          We will call {order ? order.phone.replace(/^\+92/, "0") : "you"} to confirm your order before it is
-          sent. Please keep {order ? formatRupees(order.total) : "the total"} ready in cash for delivery.
+          {order
+            ? `${order.customer.name.split(" ")[0]}, your order is written and waiting in WhatsApp. It reaches us once you send the message, and we will confirm it with you there.`
+            : "Your order reaches us once you send the message in WhatsApp, and we will confirm it with you there."}
+        </p>
+
+        <a
+          href={order ? order.url : whatsappUrl()}
+          target="_blank"
+          rel="noreferrer"
+          className="bg-forest text-paper hover:bg-forest-deep mt-8 inline-flex h-14 w-full items-center justify-center gap-2.5 px-8 text-[11px] font-medium tracking-[0.22em] uppercase transition-colors sm:w-auto"
+        >
+          <MessageCircle size={15} strokeWidth={1.5} aria-hidden="true" />
+          Open WhatsApp
+        </a>
+        <p className="text-ink-faint mt-3 text-[13px]">
+          Already sent it? You are done. Our WhatsApp is <span className="whitespace-nowrap">{BRAND.whatsappDisplay}</span>.
         </p>
 
         {order ? (
@@ -75,15 +82,17 @@ export function OrderConfirmedPage() {
               </li>
             </ul>
             <div className="border-border mt-5 flex items-baseline justify-between border-t pt-5">
-              <span className="type-eyebrow text-ink">To pay on delivery</span>
+              <span className="type-eyebrow text-ink">Total</span>
               <span className="text-ink text-lg tabular-nums">{formatRupees(order.total)}</span>
             </div>
           </div>
         ) : null}
 
         <div className="mt-12 flex flex-wrap gap-3">
-          <ButtonLink to="/">Back to the house</ButtonLink>
-          <ButtonLink to="/pages/our-story" variant="outline">
+          <ButtonLink to="/" variant="outline">
+            Back to the house
+          </ButtonLink>
+          <ButtonLink to="/pages/our-story" variant="quiet">
             Our story
           </ButtonLink>
         </div>

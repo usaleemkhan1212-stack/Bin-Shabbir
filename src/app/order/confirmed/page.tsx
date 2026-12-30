@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { OrderConfirmedPage } from "~/components/pages/OrderConfirmedPage";
 
-export const metadata: Metadata = { title: "Order placed", robots: { index: false } };
+export const metadata: Metadata = { title: "Send your order", robots: { index: false } };
 
 export default function Page() {
   return (

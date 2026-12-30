@@ -1,6 +1,6 @@
 /**
- * Cart arithmetic shared by the browser cart and the order endpoint. Pure, so
- * the server can recompute every total from handles and quantities alone.
+ * Cart arithmetic shared by the bag and checkout. Pure: every total comes from
+ * handles, quantities and the price list alone.
  */
 
 import { getFragrance } from "~/data/fragrances";
